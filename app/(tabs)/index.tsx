@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -32,12 +32,36 @@ const initialSessions: PracticeSession[] = [
   { id: 10, title: 'Expressway/Freeway Driving', recommendedHours: 5, dayHours: 0, nightHours: 0 },
 ];
 
+const STORAGE_KEY = 'driving_practice_log_sessions';
+
 export default function DrivingLogScreen() {
-  const [sessions, setSessions] = useState<PracticeSession[]>(initialSessions);
+  const [sessions, setSessions] = useState<PracticeSession[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (error) {
+        console.error('Error loading saved data:', error);
+      }
+    }
+    return initialSessions;
+  });
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
   const [dayHoursInput, setDayHoursInput] = useState('');
   const [nightHoursInput, setNightHoursInput] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      } catch (error) {
+        console.error('Error saving data:', error);
+      }
+    }
+  }, [sessions]);
 
   const getTotalHours = () => {
     return sessions.reduce((sum, session) => sum + session.dayHours + session.nightHours, 0);
