@@ -1,0 +1,161 @@
+# Overview
+
+This is a React Native web application built with Expo that implements a Behind-the-Wheel Practice Log for tracking driving practice hours. The app helps users log and track their 30 hours of required practice driving, including the mandatory 10 hours of nighttime practice, across 10 different skill categories.
+
+The application features:
+- Progress overview dashboard with circular progress indicators for total hours, day hours, and night hours
+- 10 practice session categories based on Texas TDLR requirements
+- Modal-based hour logging system for each practice session
+- Real-time progress tracking and validation
+- Completion badge when requirements are met (30 total hours, 10 night hours)
+
+# Recent Changes
+
+**October 18, 2025**: Complete rebuild of the app
+- Redesigned home screen to match Texas TDLR Behind-the-Wheel Practice Log requirements
+- Implemented 10 practice session categories with recommended hours
+- Created progress overview with circular indicators showing total/day/night hours
+- Added modal interface for logging practice hours
+- Configured build workflow using Expo export and serve on port 5000
+- Set up static web hosting for optimal Replit deployment
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language
+
+# Project Architecture
+
+## Frontend Architecture
+
+**Framework**: Expo 54 with React Native 0.81.4 and React 19.1.0
+
+The application uses Expo's file-based routing system (`expo-router`) for navigation:
+- Main screen: `/app/(tabs)/index.tsx` - Driving Practice Log interface
+- Explore screen: `/app/(tabs)/explore.tsx` - Default Expo template screen
+- Tab navigation managed via `app/(tabs)/_layout.tsx`
+
+**State Management**:
+- Local component state using React hooks (useState)
+- Practice session data structure:
+  - 10 predefined sessions with recommended hours
+  - Tracks day hours and night hours separately per session
+  - Real-time calculation of total hours, day hours, and night hours
+- No persistence layer (data resets on refresh - localStorage could be added for persistence)
+
+**UI Component Pattern**:
+- Custom styled components using React Native StyleSheet
+- Modal-based hour logging interface
+- Circular progress indicators for visual tracking
+- Color scheme: Blue (#2563eb) for primary elements, Orange (#f59e0b) for day hours
+- SafeAreaView for proper mobile display
+- ScrollView for content overflow handling
+
+## Practice Sessions
+
+Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended hours:
+
+1. Getting Ready, Starting, Placing Vehicle in Motion, and Stopping (2 hours)
+2. Moving, Stopping, Steering, Knowing Where You Are (3 hours)
+3. Backing (1 hour)
+4. Turning, Lane Position, and Visual Skills (4 hours)
+5. Searching Intended Path of Travel (3 hours)
+6. Parking (1 hour)
+7. Turnabouts (2 hours)
+8. Multiple Lane Roadways (4 hours)
+9. City Driving (5 hours)
+10. Expressway/Freeway Driving (5 hours)
+
+## Build & Deployment
+
+**Build Process**:
+- Uses Metro bundler (configured in app.json)
+- Static output generation with `npx expo export --platform web`
+- Output directory: `dist/`
+- Optimized for web deployment
+
+**Development Workflow**:
+- **Workflow Name**: Web Server
+- **Command**: `npm run web:serve` (serves static dist folder on port 5000)
+- **Port**: 5000 (required for Replit environment)
+- **Server**: Uses `serve` package for static file hosting
+
+**Why Static Build**:
+- Expo's Metro dev server doesn't support custom port configuration
+- Replit requires port 5000 for web access (only non-firewalled port)
+- Static build with `serve` provides reliable port binding
+
+## Cross-Platform Support
+
+**Primary Target**: Web (React Native Web)
+
+**Web Configuration** (app.json):
+- Bundler: Metro (not webpack)
+- Output: Static
+- Favicon: Custom favicon in assets
+
+**Icons**: Using @expo/vector-icons (Ionicons) for UI elements
+
+## Data Model
+
+**PracticeSession Interface**:
+```typescript
+{
+  id: number
+  title: string
+  recommendedHours: number
+  dayHours: number
+  nightHours: number
+}
+```
+
+**Validation Rules**:
+- Only 1 hour per day counts toward the 30-hour requirement (per TDLR rules)
+- Minimum 10 night hours required for provisional license eligibility
+- Displays completion badge when both requirements met
+
+## External Dependencies
+
+### Core Framework
+- **expo** (~54.0.9): Core Expo platform
+- **expo-router** (~6.0.7): File-based navigation
+- **react**: 19.1.0
+- **react-native**: 0.81.4
+- **react-native-web**: ^0.21.0
+
+### UI Components
+- **@expo/vector-icons** (~15.0.2): Ionicons for icons
+- **react-native-safe-area-context** (~5.6.0): Safe area handling
+
+### Navigation
+- **@react-navigation/native** (~7.1.6): Navigation framework
+- **@react-navigation/bottom-tabs** (~7.3.10): Bottom tab navigator
+
+### Development & Build
+- **serve** (^14.2.5): Static file server for production web builds
+- **typescript** (~5.9.2): Type safety
+
+## Notable Features
+
+- **Auto-calculated totals**: Real-time updates of total/day/night hours across all sessions
+- **Completion tracking**: Visual badge when 30 hours total + 10 night hours achieved
+- **Modal input**: Clean interface for logging hours without cluttering main screen
+- **Progress visualization**: Circular progress indicators matching Texas TDLR design guidelines
+- **Decimal precision**: Supports fractional hours (e.g., 0.5 hours)
+
+## Development Notes
+
+**To rebuild after code changes**:
+1. Run `npx expo export --platform web` to rebuild dist folder
+2. Restart the "Web Server" workflow
+
+**To add persistence**:
+- Consider adding localStorage or AsyncStorage
+- Implement data export/import for backup
+- Could integrate with Replit Database for cloud storage
+
+**Future enhancements**:
+- Date tracking for each session
+- Adult supervisor signature/initials
+- PDF export of completed log
+- Email/print functionality
+- Integration with Texas DPS systems
