@@ -1,80 +1,456 @@
-import { Image } from "expo-image";
-import { Platform, StyleSheet } from "react-native";
+import React, { useState } from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  ScrollView, 
+  TouchableOpacity, 
+  Modal, 
+  TextInput,
+  SafeAreaView 
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+interface PracticeSession {
+  id: number;
+  title: string;
+  recommendedHours: number;
+  dayHours: number;
+  nightHours: number;
+}
 
-export default function HomeScreen() {
+const initialSessions: PracticeSession[] = [
+  { id: 1, title: 'Getting Ready, Starting, Placing Vehicle in Motion, and Stopping', recommendedHours: 2, dayHours: 0, nightHours: 0 },
+  { id: 2, title: 'Moving, Stopping, Steering, Knowing Where You Are', recommendedHours: 3, dayHours: 0, nightHours: 0 },
+  { id: 3, title: 'Backing', recommendedHours: 1, dayHours: 0, nightHours: 0 },
+  { id: 4, title: 'Turning, Lane Position, and Visual Skills', recommendedHours: 4, dayHours: 0, nightHours: 0 },
+  { id: 5, title: 'Searching Intended Path of Travel', recommendedHours: 3, dayHours: 0, nightHours: 0 },
+  { id: 6, title: 'Parking', recommendedHours: 1, dayHours: 0, nightHours: 0 },
+  { id: 7, title: 'Turnabouts', recommendedHours: 2, dayHours: 0, nightHours: 0 },
+  { id: 8, title: 'Multiple Lane Roadways', recommendedHours: 4, dayHours: 0, nightHours: 0 },
+  { id: 9, title: 'City Driving', recommendedHours: 5, dayHours: 0, nightHours: 0 },
+  { id: 10, title: 'Expressway/Freeway Driving', recommendedHours: 5, dayHours: 0, nightHours: 0 },
+];
+
+export default function DrivingLogScreen() {
+  const [sessions, setSessions] = useState<PracticeSession[]>(initialSessions);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
+  const [dayHoursInput, setDayHoursInput] = useState('');
+  const [nightHoursInput, setNightHoursInput] = useState('');
+
+  const getTotalHours = () => {
+    return sessions.reduce((sum, session) => sum + session.dayHours + session.nightHours, 0);
+  };
+
+  const getTotalDayHours = () => {
+    return sessions.reduce((sum, session) => sum + session.dayHours, 0);
+  };
+
+  const getTotalNightHours = () => {
+    return sessions.reduce((sum, session) => sum + session.nightHours, 0);
+  };
+
+  const handleLogPress = (session: PracticeSession) => {
+    setSelectedSession(session);
+    setDayHoursInput('');
+    setNightHoursInput('');
+    setModalVisible(true);
+  };
+
+  const handleSaveLog = () => {
+    if (selectedSession) {
+      const dayHours = parseFloat(dayHoursInput) || 0;
+      const nightHours = parseFloat(nightHoursInput) || 0;
+
+      setSessions(prevSessions =>
+        prevSessions.map(session =>
+          session.id === selectedSession.id
+            ? {
+                ...session,
+                dayHours: session.dayHours + dayHours,
+                nightHours: session.nightHours + nightHours,
+              }
+            : session
+        )
+      );
+    }
+    setModalVisible(false);
+  };
+
+  const CircularProgress = ({ hours, label, color }: { hours: number; label: string; color: string }) => (
+    <View style={styles.circularProgress}>
+      <View style={[styles.circle, { borderColor: color }]}>
+        <Text style={[styles.hoursText, { color }]}>{hours.toFixed(1)}</Text>
+      </View>
+      <Text style={styles.hoursLabel}>{label}</Text>
+    </View>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Replit + Expo</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit{" "}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText>{" "}
-          to see changes. Press{" "}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: "cmd + d",
-              android: "cmd + m",
-              web: "F12",
-            })}
-          </ThemedText>{" "}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">
-            npm run reset-project
-          </ThemedText>{" "}
-          to get a fresh <ThemedText type="defaultSemiBold">app</ThemedText>{" "}
-          directory. This will move the current{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{" "}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.headerContent}>
+            <Ionicons name="car" size={40} color="white" />
+            <Text style={styles.headerTitle}>Behind-the-Wheel Practice Log</Text>
+          </View>
+          <TouchableOpacity style={styles.userIcon}>
+            <Ionicons name="person-circle-outline" size={32} color="white" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Progress Overview */}
+        <View style={styles.progressCard}>
+          <Text style={styles.sectionTitle}>Progress Overview</Text>
+          <View style={styles.progressContainer}>
+            <CircularProgress 
+              hours={getTotalHours()} 
+              label="TOTAL HOURS" 
+              color="#2563eb" 
+            />
+          </View>
+          <View style={styles.progressRow}>
+            <CircularProgress 
+              hours={getTotalDayHours()} 
+              label="DAY HOURS" 
+              color="#f59e0b" 
+            />
+            <CircularProgress 
+              hours={getTotalNightHours()} 
+              label="NIGHT HOURS" 
+              color="#2563eb" 
+            />
+          </View>
+        </View>
+
+        {/* Practice Sessions */}
+        <View style={styles.sessionsContainer}>
+          <Text style={styles.sectionTitle}>Practice Sessions</Text>
+          {sessions.map(session => {
+            const totalSessionHours = session.dayHours + session.nightHours;
+            return (
+              <View key={session.id} style={styles.sessionCard}>
+                <View style={styles.sessionContent}>
+                  <Text style={styles.sessionTitle}>{session.title}</Text>
+                  <Text style={styles.sessionProgress}>
+                    {totalSessionHours.toFixed(1)} / {session.recommendedHours} hrs recommended
+                  </Text>
+                </View>
+                <TouchableOpacity 
+                  style={styles.logButton}
+                  onPress={() => handleLogPress(session)}
+                >
+                  <Ionicons name="add" size={20} color="white" />
+                  <Text style={styles.logButtonText}>Log</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+        </View>
+
+        {/* Summary */}
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryTitle}>Summary</Text>
+          <Text style={styles.summaryText}>
+            Total: {getTotalHours().toFixed(1)} / 30 hours
+          </Text>
+          <Text style={styles.summaryText}>
+            Night hours: {getTotalNightHours().toFixed(1)} / 10 hours required
+          </Text>
+          {getTotalHours() >= 30 && getTotalNightHours() >= 10 && (
+            <View style={styles.completeBadge}>
+              <Ionicons name="checkmark-circle" size={24} color="#10b981" />
+              <Text style={styles.completeText}>Ready for Provisional License!</Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Log Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Log Practice Hours</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={28} color="#666" />
+              </TouchableOpacity>
+            </View>
+            
+            <Text style={styles.modalSessionTitle}>{selectedSession?.title}</Text>
+            
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Daytime Hours</Text>
+              <TextInput
+                style={styles.input}
+                value={dayHoursInput}
+                onChangeText={setDayHoursInput}
+                keyboardType="decimal-pad"
+                placeholder="0.0"
+                placeholderTextColor="#999"
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Nighttime Hours</Text>
+              <TextInput
+                style={styles.input}
+                value={nightHoursInput}
+                onChangeText={setNightHoursInput}
+                keyboardType="decimal-pad"
+                placeholder="0.0"
+                placeholderTextColor="#999"
+              />
+            </View>
+
+            <Text style={styles.noteText}>
+              Note: Only 1 hour per day counts toward the 30-hour requirement
+            </Text>
+
+            <TouchableOpacity 
+              style={styles.saveButton}
+              onPress={handleSaveLog}
+            >
+              <Text style={styles.saveButtonText}>Save Log Entry</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: '#f3f4f6',
   },
-  stepContainer: {
-    gap: 8,
+  scrollView: {
+    flex: 1,
+  },
+  header: {
+    backgroundColor: '#2563eb',
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: 'white',
+    flex: 1,
+  },
+  userIcon: {
+    padding: 4,
+  },
+  progressCard: {
+    backgroundColor: 'white',
+    margin: 16,
+    padding: 24,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#2563eb',
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  progressContainer: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  progressRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  circularProgress: {
+    alignItems: 'center',
+  },
+  circle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: "absolute",
+  hoursText: {
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  hoursLabel: {
+    fontSize: 11,
+    color: '#6b7280',
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+  sessionsContainer: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  sessionCard: {
+    backgroundColor: 'white',
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  sessionContent: {
+    flex: 1,
+    marginRight: 12,
+  },
+  sessionTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#2563eb',
+    marginBottom: 6,
+  },
+  sessionProgress: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  logButton: {
+    backgroundColor: '#2563eb',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    gap: 4,
+  },
+  logButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  summaryCard: {
+    backgroundColor: 'white',
+    margin: 16,
+    marginTop: 0,
+    padding: 20,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  summaryTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 12,
+  },
+  summaryText: {
+    fontSize: 15,
+    color: '#4b5563',
+    marginBottom: 6,
+  },
+  completeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+    padding: 12,
+    backgroundColor: '#d1fae5',
+    borderRadius: 8,
+  },
+  completeText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#10b981',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 24,
+    width: '90%',
+    maxWidth: 400,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#1f2937',
+  },
+  modalSessionTitle: {
+    fontSize: 15,
+    color: '#2563eb',
+    marginBottom: 24,
+    fontWeight: '500',
+  },
+  inputContainer: {
+    marginBottom: 20,
+  },
+  inputLabel: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#374151',
+    marginBottom: 8,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    color: '#1f2937',
+  },
+  noteText: {
+    fontSize: 13,
+    color: '#6b7280',
+    fontStyle: 'italic',
+    marginBottom: 24,
+  },
+  saveButton: {
+    backgroundColor: '#2563eb',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
