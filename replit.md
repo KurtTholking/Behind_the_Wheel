@@ -16,6 +16,7 @@ The application features:
 - Implemented 10 practice session categories with recommended hours
 - Created progress overview with circular indicators showing total/day/night hours
 - Added modal interface for logging practice hours
+- Implemented localStorage persistence for saving logged hours across sessions
 - Configured build workflow using Expo export and serve on port 5000
 - Set up static web hosting for optimal Replit deployment
 
@@ -35,12 +36,12 @@ The application uses Expo's file-based routing system (`expo-router`) for naviga
 - Tab navigation managed via `app/(tabs)/_layout.tsx`
 
 **State Management**:
-- Local component state using React hooks (useState)
+- Local component state using React hooks (useState, useEffect)
 - Practice session data structure:
   - 10 predefined sessions with recommended hours
   - Tracks day hours and night hours separately per session
   - Real-time calculation of total hours, day hours, and night hours
-- No persistence layer (data resets on refresh - localStorage could be added for persistence)
+- localStorage persistence: All logged hours are automatically saved to browser storage and restored on page load
 
 **UI Component Pattern**:
 - Custom styled components using React Native StyleSheet
@@ -136,6 +137,7 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 
 ## Notable Features
 
+- **Data persistence**: All logged hours automatically saved to browser localStorage and restored on reload
 - **Auto-calculated totals**: Real-time updates of total/day/night hours across all sessions
 - **Completion tracking**: Visual badge when 30 hours total + 10 night hours achieved
 - **Modal input**: Clean interface for logging hours without cluttering main screen
@@ -148,14 +150,17 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 1. Run `npx expo export --platform web` to rebuild dist folder
 2. Restart the "Web Server" workflow
 
-**To add persistence**:
-- Consider adding localStorage or AsyncStorage
-- Implement data export/import for backup
-- Could integrate with Replit Database for cloud storage
+**Data Storage**:
+- Currently uses browser localStorage for persistence
+- Data is stored locally in the user's browser
+- To clear all data, users can clear browser data for the site
+- For multi-device sync, consider upgrading to Replit Database or cloud storage
 
 **Future enhancements**:
-- Date tracking for each session
-- Adult supervisor signature/initials
-- PDF export of completed log
+- Date tracking for each practice session
+- Adult supervisor signature/initials field
+- Data export/import for backup (JSON or CSV)
+- PDF export of completed log matching TDLR format
 - Email/print functionality
+- Multi-device sync via cloud database
 - Integration with Texas DPS systems
