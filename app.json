@@ -2,7 +2,8 @@
   "expo": {
     "name": "Behind the Wheel",
     "slug": "behind-the-wheel",
-    "version": "1.0.0",
+    "version": "1.0.1",
+    "runtimeVersion": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
@@ -10,7 +11,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "behind-the-wheel",
+      "bundleIdentifier": "com.kurttholking.behind-the-wheel",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -49,9 +50,6 @@
       }
     },
     "owner": "kurt_tholking",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
     "updates": {
       "url": "https://u.expo.dev/25103de5-819d-42a7-848b-b91dd33b0fa7"
     }
