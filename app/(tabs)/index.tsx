@@ -7,7 +7,8 @@ import {
   TouchableOpacity, 
   Modal, 
   TextInput,
-  SafeAreaView 
+  SafeAreaView,
+  Image
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -132,7 +133,10 @@ export default function DrivingLogScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerContent}>
-            <Ionicons name="car" size={40} color="white" />
+            <Image 
+              source={require('@/assets/images/btw-logo.jpg')} 
+              style={styles.logo}
+            />
             <Text style={styles.headerTitle}>Behind-the-Wheel Practice Log</Text>
           </View>
           <TouchableOpacity style={styles.userIcon}>
@@ -307,6 +311,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     flex: 1,
+  },
+  logo: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
   },
   headerTitle: {
     fontSize: 22,
