@@ -648,6 +648,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    zIndex: 1000,
+    position: 'relative',
   },
   headerContent: {
     flexDirection: 'row',
@@ -1094,6 +1096,7 @@ const styles = StyleSheet.create({
   },
   accountMenuContainer: {
     position: 'relative',
+    zIndex: 1001,
   },
   accountMenu: {
     position: 'absolute',
@@ -1107,7 +1110,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 8,
     minWidth: 240,
-    zIndex: 1000,
+    zIndex: 1002,
   },
   accountMenuHeader: {
     padding: 16,
