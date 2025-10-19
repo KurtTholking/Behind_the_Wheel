@@ -244,10 +244,10 @@ export default function DrivingLogScreen() {
     return `${h} hr ${m} min`;
   };
 
-  const CircularProgress = ({ hours, label, color }: { hours: number; label: string; color: string }) => (
+  const CircularProgress = ({ hours, label, color, size = 100 }: { hours: number; label: string; color: string; size?: number }) => (
     <View style={styles.circularProgress}>
-      <View style={[styles.circle, { borderColor: color }]}>
-        <Text style={[styles.hoursText, { color }]}>{hours.toFixed(1)}</Text>
+      <View style={[styles.circle, { borderColor: color, width: size, height: size, borderRadius: size / 2 }]}>
+        <Text style={[styles.hoursText, { color, fontSize: size * 0.28 }]}>{hours.toFixed(1)}</Text>
       </View>
       <Text style={styles.hoursLabel}>{label}</Text>
     </View>
@@ -402,7 +402,8 @@ export default function DrivingLogScreen() {
             <CircularProgress 
               hours={getTotalHours()} 
               label="TOTAL HOURS" 
-              color="#2563eb" 
+              color="#2563eb"
+              size={150}
             />
           </View>
           <View style={styles.progressRow}>
