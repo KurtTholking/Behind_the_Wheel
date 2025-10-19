@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#0066FF',
     paddingVertical: 24,
     paddingHorizontal: 20,
     flexDirection: 'row',
