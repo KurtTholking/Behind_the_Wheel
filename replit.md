@@ -7,12 +7,23 @@ The application features:
 - Progress overview dashboard with circular progress indicators for total hours, day hours, and night hours
 - 10 practice session categories based on Texas TDLR requirements
 - Modal-based hour logging system with +/- buttons for 15-minute increments
+- Tappable session cards to view detailed practice history
+- Individual log entry tracking with timestamps
 - Real-time progress tracking and validation
 - Automatic data persistence using localStorage
 - Completion badge when requirements are met (30 total hours, 10 night hours)
 - Custom steering wheel logo branding
 
 # Recent Changes
+
+**October 19, 2025**: Added entry history tracking and viewing
+- Updated data model to store individual log entries with timestamps instead of just totals
+- Made session cards tappable to view practice history
+- Created history modal showing all entries for each session with dates and times
+- Added automatic migration from old data format to new entry-based format
+- Display entry count on each session card
+- History shows day/night hours with sun/moon icons for each entry
+- Empty state message when no entries exist for a session
 
 **October 19, 2025**: Added login screen and custom branding
 - Implemented login screen with username/password authentication
@@ -118,16 +129,31 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 
 ## Data Model
 
+**LogEntry Interface**:
+```typescript
+{
+  id: string
+  date: string (ISO timestamp)
+  dayHours: number
+  nightHours: number
+}
+```
+
 **PracticeSession Interface**:
 ```typescript
 {
   id: number
   title: string
   recommendedHours: number
-  dayHours: number
-  nightHours: number
+  entries: LogEntry[]
 }
 ```
+
+**Data Structure**:
+- Each practice session contains an array of log entries
+- Each entry tracks date/time, day hours, and night hours separately
+- Total hours are calculated dynamically from entries
+- Automatic migration from old format (dayHours/nightHours) to new format (entries array)
 
 **Validation Rules**:
 - Only 1 hour per day counts toward the 30-hour requirement (per TDLR rules)
@@ -159,6 +185,9 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 
 - **User authentication**: Login screen with username/password validation and persistent login state
 - **Custom branding**: Steering wheel logo displayed on login screen and main header
+- **Entry history tracking**: Individual log entries with timestamps for each practice session
+- **Tappable session cards**: Click any session to view complete history of all logged entries
+- **History modal**: Detailed view showing date, time, and hours for each entry with sun/moon icons
 - **Data persistence**: All logged hours and login state automatically saved to browser localStorage and restored on reload
 - **Auto-calculated totals**: Real-time updates of total/day/night hours across all sessions
 - **Completion tracking**: Visual badge when 30 hours total + 10 night hours achieved
@@ -166,6 +195,7 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 - **Progress visualization**: Circular progress indicators matching Texas TDLR design guidelines
 - **Decimal precision**: Supports fractional hours (e.g., 0.5 hours)
 - **Logout functionality**: Easy logout button in header to switch users
+- **Data migration**: Automatic conversion from old data format to new entry-based system
 
 ## Development Notes
 
