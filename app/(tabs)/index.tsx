@@ -34,8 +34,24 @@ const initialSessions: PracticeSession[] = [
 ];
 
 const STORAGE_KEY = 'driving_practice_log_sessions';
+const AUTH_STORAGE_KEY = 'driving_practice_log_auth';
 
 export default function DrivingLogScreen() {
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+        return saved === 'true';
+      } catch (error) {
+        console.error('Error loading auth state:', error);
+      }
+    }
+    return false;
+  });
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  
   const [sessions, setSessions] = useState<PracticeSession[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -109,6 +125,27 @@ export default function DrivingLogScreen() {
     setModalVisible(false);
   };
 
+  const handleLogin = () => {
+    if (!username.trim() || !password.trim()) {
+      setLoginError('Please enter both username and password');
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+    }
+    setIsLoggedIn(true);
+    setLoginError('');
+  };
+
+  const handleLogout = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+    setIsLoggedIn(false);
+    setUsername('');
+    setPassword('');
+  };
+
   const formatHours = (hours: number) => {
     const h = Math.floor(hours);
     const m = Math.round((hours - h) * 60);
@@ -127,6 +164,56 @@ export default function DrivingLogScreen() {
     </View>
   );
 
+  if (!isLoggedIn) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loginContainer}>
+          <View style={styles.loginCard}>
+            <Image 
+              source={require('@/assets/images/btw-logo.jpg')} 
+              style={styles.loginLogo}
+            />
+            <Text style={styles.loginTitle}>Behind-the-Wheel Practice Log</Text>
+            <Text style={styles.loginSubtitle}>Please log in to continue</Text>
+            
+            <View style={styles.inputContainer}>
+              <Ionicons name="person-outline" size={20} color="#6b7280" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                placeholder="Username"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+              />
+            </View>
+            
+            <View style={styles.inputContainer}>
+              <Ionicons name="lock-closed-outline" size={20} color="#6b7280" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+              />
+            </View>
+            
+            {loginError ? (
+              <Text style={styles.errorText}>{loginError}</Text>
+            ) : null}
+            
+            <TouchableOpacity 
+              style={styles.loginButton}
+              onPress={handleLogin}
+            >
+              <Text style={styles.loginButtonText}>Log In</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView}>
@@ -139,8 +226,8 @@ export default function DrivingLogScreen() {
             />
             <Text style={styles.headerTitle}>Behind-the-Wheel Practice Log</Text>
           </View>
-          <TouchableOpacity style={styles.userIcon}>
-            <Ionicons name="person-circle-outline" size={32} color="white" />
+          <TouchableOpacity style={styles.userIcon} onPress={handleLogout}>
+            <Ionicons name="log-out-outline" size={32} color="white" />
           </TouchableOpacity>
         </View>
 
@@ -489,6 +576,8 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     marginBottom: 20,
+    width: '100%',
+    position: 'relative',
   },
   inputLabel: {
     fontSize: 15,
@@ -523,8 +612,10 @@ const styles = StyleSheet.create({
     borderColor: '#d1d5db',
     borderRadius: 8,
     padding: 12,
+    paddingLeft: 44,
     fontSize: 16,
     color: '#1f2937',
+    width: '100%',
   },
   noteText: {
     fontSize: 13,
@@ -542,5 +633,69 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+  },
+  loginContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#f3f4f6',
+  },
+  loginCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 32,
+    width: '100%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    alignItems: 'center',
+  },
+  loginLogo: {
+    width: 80,
+    height: 80,
+    borderRadius: 16,
+    marginBottom: 24,
+  },
+  loginTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#2563eb',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  loginSubtitle: {
+    fontSize: 15,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  inputIcon: {
+    position: 'absolute',
+    left: 12,
+    top: 12,
+    zIndex: 1,
+  },
+  loginButton: {
+    backgroundColor: '#2563eb',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+    width: '100%',
+    marginTop: 8,
+  },
+  loginButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  errorText: {
+    color: '#dc2626',
+    fontSize: 14,
+    marginBottom: 12,
+    textAlign: 'center',
   },
 });
