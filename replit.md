@@ -16,6 +16,12 @@ The application features:
 
 # Recent Changes
 
+**October 19, 2025**: Updated authentication to use email addresses
+- Changed username field to email with proper validation
+- Added test account: john.doe@example.com / Pass1234
+- Email format validation using regex pattern
+- Updated login error messages to specify invalid credentials
+
 **October 19, 2025**: Added sign up option and social login buttons
 - Added toggle between "Log In" and "Sign Up" modes on authentication screen
 - Integrated Apple login button with Apple icon
@@ -73,7 +79,9 @@ The application uses Expo's file-based routing system (`expo-router`) for naviga
 - Local component state using React hooks (useState, useEffect)
 - Authentication state:
   - isLoggedIn state persisted to localStorage
-  - Username and password inputs with validation
+  - Email and password inputs with validation
+  - Email format validation using regex
+  - Test account credentials: john.doe@example.com / Pass1234
   - Conditional rendering based on login status
 - Practice session data structure:
   - 10 predefined sessions with recommended hours
@@ -190,7 +198,9 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 
 ## Notable Features
 
-- **User authentication**: Login screen with username/password validation and persistent login state
+- **User authentication**: Login screen with email/password validation and persistent login state
+  - Email format validation
+  - Test account: john.doe@example.com / Pass1234
 - **Custom branding**: Steering wheel logo displayed on login screen and main header
 - **Entry history tracking**: Individual log entries with timestamps for each practice session
 - **Tappable session cards**: Click any session to view complete history of all logged entries

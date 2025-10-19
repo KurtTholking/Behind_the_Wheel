@@ -41,6 +41,13 @@ const initialSessions: PracticeSession[] = [
 
 const STORAGE_KEY = 'driving_practice_log_sessions';
 const AUTH_STORAGE_KEY = 'driving_practice_log_auth';
+const ACCOUNTS_STORAGE_KEY = 'driving_practice_log_accounts';
+
+// Test account
+const TEST_ACCOUNT = {
+  email: 'john.doe@example.com',
+  password: 'Pass1234',
+};
 
 // Migration function to convert old format to new format
 const migrateSessions = (sessions: any[]): PracticeSession[] => {
@@ -81,7 +88,7 @@ export default function DrivingLogScreen() {
     return false;
   });
   const [isSignUpMode, setIsSignUpMode] = useState(false);
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   
@@ -184,15 +191,28 @@ export default function DrivingLogScreen() {
   };
 
   const handleLogin = () => {
-    if (!username.trim() || !password.trim()) {
-      setLoginError('Please enter both username and password');
+    if (!email.trim() || !password.trim()) {
+      setLoginError('Please enter both email and password');
       return;
     }
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      setLoginError('Please enter a valid email address');
+      return;
     }
-    setIsLoggedIn(true);
-    setLoginError('');
+
+    // Check against test account
+    if (email.trim() === TEST_ACCOUNT.email && password === TEST_ACCOUNT.password) {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+      }
+      setIsLoggedIn(true);
+      setLoginError('');
+    } else {
+      setLoginError('Invalid email or password');
+    }
   };
 
   const handleSocialLogin = (provider: 'apple' | 'google') => {
@@ -204,7 +224,7 @@ export default function DrivingLogScreen() {
       localStorage.removeItem(AUTH_STORAGE_KEY);
     }
     setIsLoggedIn(false);
-    setUsername('');
+    setEmail('');
     setPassword('');
   };
 
@@ -241,13 +261,14 @@ export default function DrivingLogScreen() {
             </Text>
             
             <View style={styles.inputContainer}>
-              <Ionicons name="person-outline" size={20} color="#6b7280" style={styles.inputIcon} />
+              <Ionicons name="mail-outline" size={20} color="#6b7280" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Username"
-                value={username}
-                onChangeText={setUsername}
+                placeholder="Email"
+                value={email}
+                onChangeText={setEmail}
                 autoCapitalize="none"
+                keyboardType="email-address"
               />
             </View>
             
