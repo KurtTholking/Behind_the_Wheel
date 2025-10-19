@@ -80,6 +80,7 @@ export default function DrivingLogScreen() {
     }
     return false;
   });
+  const [isSignUpMode, setIsSignUpMode] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -194,6 +195,10 @@ export default function DrivingLogScreen() {
     setLoginError('');
   };
 
+  const handleSocialLogin = (provider: 'apple' | 'google') => {
+    alert(`${provider === 'apple' ? 'Apple' : 'Google'} login requires OAuth configuration. This is a demo interface.`);
+  };
+
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -231,7 +236,9 @@ export default function DrivingLogScreen() {
               style={styles.loginLogo}
             />
             <Text style={styles.loginTitle}>Behind the Wheel Practice Log</Text>
-            <Text style={styles.loginSubtitle}>Please log in to continue</Text>
+            <Text style={styles.loginSubtitle}>
+              {isSignUpMode ? 'Create your account' : 'Please log in to continue'}
+            </Text>
             
             <View style={styles.inputContainer}>
               <Ionicons name="person-outline" size={20} color="#6b7280" style={styles.inputIcon} />
@@ -263,8 +270,48 @@ export default function DrivingLogScreen() {
               style={styles.loginButton}
               onPress={handleLogin}
             >
-              <Text style={styles.loginButtonText}>Log In</Text>
+              <Text style={styles.loginButtonText}>
+                {isSignUpMode ? 'Sign Up' : 'Log In'}
+              </Text>
             </TouchableOpacity>
+
+            <View style={styles.dividerContainer}>
+              <View style={styles.divider} />
+              <Text style={styles.dividerText}>or continue with</Text>
+              <View style={styles.divider} />
+            </View>
+
+            <View style={styles.socialButtonsContainer}>
+              <TouchableOpacity 
+                style={styles.socialButton}
+                onPress={() => handleSocialLogin('apple')}
+              >
+                <Ionicons name="logo-apple" size={24} color="#000" />
+                <Text style={styles.socialButtonText}>Apple</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.socialButton}
+                onPress={() => handleSocialLogin('google')}
+              >
+                <Ionicons name="logo-google" size={24} color="#DB4437" />
+                <Text style={styles.socialButtonText}>Google</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.switchModeContainer}>
+              <Text style={styles.switchModeText}>
+                {isSignUpMode ? 'Already have an account?' : "Don't have an account?"}
+              </Text>
+              <TouchableOpacity onPress={() => {
+                setIsSignUpMode(!isSignUpMode);
+                setLoginError('');
+              }}>
+                <Text style={styles.switchModeLink}>
+                  {isSignUpMode ? 'Log In' : 'Sign Up'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </SafeAreaView>
@@ -928,5 +975,61 @@ const styles = StyleSheet.create({
     color: '#374151',
     textAlign: 'center',
     marginBottom: 4,
+  },
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 24,
+    width: '100%',
+  },
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e5e7eb',
+  },
+  dividerText: {
+    paddingHorizontal: 16,
+    fontSize: 13,
+    color: '#9ca3af',
+  },
+  socialButtonsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    width: '100%',
+    marginBottom: 24,
+  },
+  socialButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    backgroundColor: 'white',
+  },
+  socialButtonText: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  switchModeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  switchModeText: {
+    fontSize: 14,
+    color: '#6b7280',
+  },
+  switchModeLink: {
+    fontSize: 14,
+    color: '#2563eb',
+    fontWeight: '600',
   },
 });

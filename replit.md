@@ -16,6 +16,13 @@ The application features:
 
 # Recent Changes
 
+**October 19, 2025**: Added sign up option and social login buttons
+- Added toggle between "Log In" and "Sign Up" modes on authentication screen
+- Integrated Apple login button with Apple icon
+- Integrated Google login button with Google icon
+- Social login buttons display informational alert (OAuth setup required for full functionality)
+- "Don't have an account?" / "Already have an account?" toggle link
+
 **October 19, 2025**: Added entry history tracking and viewing
 - Updated data model to store individual log entries with timestamps instead of just totals
 - Made session cards tappable to view practice history
