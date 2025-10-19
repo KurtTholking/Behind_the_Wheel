@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Behind the Wheel",
-    "slug": "expo-on-replit",
+    "slug": "behind-the-wheel",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -41,7 +41,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "acc986df-90b2-4321-ade5-bbc186c76133"
+        "projectId": "25103de5-819d-42a7-848b-b91dd33b0fa7"
       }
     },
     "owner": "kurt_tholking",

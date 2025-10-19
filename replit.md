@@ -16,6 +16,17 @@ The application features:
 
 # Recent Changes
 
+**October 19, 2025**: Added name collection and display
+- Sign-up form now collects first and last name
+- Account menu displays user's full name above email address
+- Test account updated with name: John Doe (john.doe@example.com / Pass1234)
+- User data (name + email) stored in localStorage for persistence
+- Name fields required during sign-up with validation
+
+**October 19, 2025**: Made total hours progress indicator 50% larger (150px vs 100px)
+- Total hours circle now more prominent than day/night hours indicators
+- Dynamic sizing system allows flexible indicator sizes
+
 **October 19, 2025**: Added account menu in header
 - Replaced logout button with account menu icon (person-circle)
 - Account menu displays user's email address

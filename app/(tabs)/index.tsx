@@ -47,6 +47,8 @@ const ACCOUNTS_STORAGE_KEY = 'driving_practice_log_accounts';
 const TEST_ACCOUNT = {
   email: 'john.doe@example.com',
   password: 'Pass1234',
+  firstName: 'John',
+  lastName: 'Doe',
 };
 
 // Migration function to convert old format to new format
@@ -90,7 +92,20 @@ export default function DrivingLogScreen() {
   const [isSignUpMode, setIsSignUpMode] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [currentUser, setCurrentUser] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('current_user');
+        return saved ? JSON.parse(saved) : null;
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+    return null;
+  });
   
   const [sessions, setSessions] = useState<PracticeSession[]>(() => {
     if (typeof window !== 'undefined') {
@@ -192,27 +207,73 @@ export default function DrivingLogScreen() {
   };
 
   const handleLogin = () => {
-    if (!email.trim() || !password.trim()) {
-      setLoginError('Please enter both email and password');
-      return;
-    }
+    if (isSignUpMode) {
+      // Sign-up mode validation
+      if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
+        setLoginError('Please fill in all fields');
+        return;
+      }
 
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      setLoginError('Please enter a valid email address');
-      return;
-    }
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        setLoginError('Please enter a valid email address');
+        return;
+      }
 
-    // Check against test account
-    if (email.trim() === TEST_ACCOUNT.email && password === TEST_ACCOUNT.password) {
+      // Store user data
       if (typeof window !== 'undefined') {
+        const userData = {
+          email: email.trim(),
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+        };
+        localStorage.setItem('current_user', JSON.stringify(userData));
         localStorage.setItem(AUTH_STORAGE_KEY, 'true');
       }
+
+      setCurrentUser({
+        email: email.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+      });
       setIsLoggedIn(true);
       setLoginError('');
     } else {
-      setLoginError('Invalid email or password');
+      // Login mode validation
+      if (!email.trim() || !password.trim()) {
+        setLoginError('Please enter both email and password');
+        return;
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        setLoginError('Please enter a valid email address');
+        return;
+      }
+
+      // Check against test account
+      if (email.trim() === TEST_ACCOUNT.email && password === TEST_ACCOUNT.password) {
+        if (typeof window !== 'undefined') {
+          const userData = {
+            email: TEST_ACCOUNT.email,
+            firstName: TEST_ACCOUNT.firstName,
+            lastName: TEST_ACCOUNT.lastName,
+          };
+          localStorage.setItem('current_user', JSON.stringify(userData));
+          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        }
+        setCurrentUser({
+          email: TEST_ACCOUNT.email,
+          firstName: TEST_ACCOUNT.firstName,
+          lastName: TEST_ACCOUNT.lastName,
+        });
+        setIsLoggedIn(true);
+        setLoginError('');
+      } else {
+        setLoginError('Invalid email or password');
+      }
     }
   };
 
@@ -223,10 +284,14 @@ export default function DrivingLogScreen() {
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem('current_user');
     }
     setIsLoggedIn(false);
     setEmail('');
     setPassword('');
+    setFirstName('');
+    setLastName('');
+    setCurrentUser(null);
     setAccountMenuVisible(false);
   };
 
@@ -266,6 +331,32 @@ export default function DrivingLogScreen() {
             <Text style={styles.loginSubtitle}>
               {isSignUpMode ? 'Create your account' : 'Please log in to continue'}
             </Text>
+            
+            {isSignUpMode && (
+              <>
+                <View style={styles.inputContainer}>
+                  <Ionicons name="person-outline" size={20} color="#6b7280" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="First Name"
+                    value={firstName}
+                    onChangeText={setFirstName}
+                    autoCapitalize="words"
+                  />
+                </View>
+                
+                <View style={styles.inputContainer}>
+                  <Ionicons name="person-outline" size={20} color="#6b7280" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Last Name"
+                    value={lastName}
+                    onChangeText={setLastName}
+                    autoCapitalize="words"
+                  />
+                </View>
+              </>
+            )}
             
             <View style={styles.inputContainer}>
               <Ionicons name="mail-outline" size={20} color="#6b7280" style={styles.inputIcon} />
@@ -370,7 +461,12 @@ export default function DrivingLogScreen() {
               <View style={styles.accountMenu}>
                 <View style={styles.accountMenuHeader}>
                   <Ionicons name="person-circle" size={40} color="#2563eb" />
-                  <Text style={styles.accountMenuEmail}>{email}</Text>
+                  {currentUser && (
+                    <Text style={styles.accountMenuName}>
+                      {currentUser.firstName} {currentUser.lastName}
+                    </Text>
+                  )}
+                  <Text style={styles.accountMenuEmail}>{currentUser?.email || email}</Text>
                 </View>
                 
                 <View style={styles.accountMenuDivider} />
@@ -1118,10 +1214,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  accountMenuEmail: {
-    fontSize: 14,
-    fontWeight: '600',
+  accountMenuName: {
+    fontSize: 16,
+    fontWeight: '700',
     color: '#1f2937',
+    textAlign: 'center',
+  },
+  accountMenuEmail: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#6b7280',
     textAlign: 'center',
   },
   accountMenuDivider: {
