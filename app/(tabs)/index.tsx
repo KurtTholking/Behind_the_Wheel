@@ -50,8 +50,8 @@ export default function DrivingLogScreen() {
   });
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
-  const [dayHoursInput, setDayHoursInput] = useState('');
-  const [nightHoursInput, setNightHoursInput] = useState('');
+  const [dayHoursInput, setDayHoursInput] = useState(0);
+  const [nightHoursInput, setNightHoursInput] = useState(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -77,29 +77,44 @@ export default function DrivingLogScreen() {
 
   const handleLogPress = (session: PracticeSession) => {
     setSelectedSession(session);
-    setDayHoursInput('');
-    setNightHoursInput('');
+    setDayHoursInput(0);
+    setNightHoursInput(0);
     setModalVisible(true);
   };
 
-  const handleSaveLog = () => {
-    if (selectedSession) {
-      const dayHours = parseFloat(dayHoursInput) || 0;
-      const nightHours = parseFloat(nightHoursInput) || 0;
+  const adjustHours = (type: 'day' | 'night', increment: boolean) => {
+    const change = increment ? 0.25 : -0.25;
+    if (type === 'day') {
+      setDayHoursInput(prev => Math.max(0, prev + change));
+    } else {
+      setNightHoursInput(prev => Math.max(0, prev + change));
+    }
+  };
 
+  const handleSaveLog = () => {
+    if (selectedSession && (dayHoursInput > 0 || nightHoursInput > 0)) {
       setSessions(prevSessions =>
         prevSessions.map(session =>
           session.id === selectedSession.id
             ? {
                 ...session,
-                dayHours: session.dayHours + dayHours,
-                nightHours: session.nightHours + nightHours,
+                dayHours: session.dayHours + dayHoursInput,
+                nightHours: session.nightHours + nightHoursInput,
               }
             : session
         )
       );
     }
     setModalVisible(false);
+  };
+
+  const formatHours = (hours: number) => {
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    if (h === 0 && m === 0) return '0 min';
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h} hr`;
+    return `${h} hr ${m} min`;
   };
 
   const CircularProgress = ({ hours, label, color }: { hours: number; label: string; color: string }) => (
@@ -212,26 +227,46 @@ export default function DrivingLogScreen() {
             
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Daytime Hours</Text>
-              <TextInput
-                style={styles.input}
-                value={dayHoursInput}
-                onChangeText={setDayHoursInput}
-                keyboardType="decimal-pad"
-                placeholder="0.0"
-                placeholderTextColor="#999"
-              />
+              <View style={styles.timePickerContainer}>
+                <TouchableOpacity 
+                  style={styles.timeButton}
+                  onPress={() => adjustHours('day', false)}
+                  disabled={dayHoursInput === 0}
+                >
+                  <Ionicons name="remove-circle" size={36} color={dayHoursInput === 0 ? '#d1d5db' : '#2563eb'} />
+                </TouchableOpacity>
+                <View style={styles.timeDisplay}>
+                  <Text style={styles.timeValue}>{formatHours(dayHoursInput)}</Text>
+                </View>
+                <TouchableOpacity 
+                  style={styles.timeButton}
+                  onPress={() => adjustHours('day', true)}
+                >
+                  <Ionicons name="add-circle" size={36} color="#2563eb" />
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Nighttime Hours</Text>
-              <TextInput
-                style={styles.input}
-                value={nightHoursInput}
-                onChangeText={setNightHoursInput}
-                keyboardType="decimal-pad"
-                placeholder="0.0"
-                placeholderTextColor="#999"
-              />
+              <View style={styles.timePickerContainer}>
+                <TouchableOpacity 
+                  style={styles.timeButton}
+                  onPress={() => adjustHours('night', false)}
+                  disabled={nightHoursInput === 0}
+                >
+                  <Ionicons name="remove-circle" size={36} color={nightHoursInput === 0 ? '#d1d5db' : '#2563eb'} />
+                </TouchableOpacity>
+                <View style={styles.timeDisplay}>
+                  <Text style={styles.timeValue}>{formatHours(nightHoursInput)}</Text>
+                </View>
+                <TouchableOpacity 
+                  style={styles.timeButton}
+                  onPress={() => adjustHours('night', true)}
+                >
+                  <Ionicons name="add-circle" size={36} color="#2563eb" />
+                </TouchableOpacity>
+              </View>
             </View>
 
             <Text style={styles.noteText}>
@@ -451,6 +486,28 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#374151',
     marginBottom: 8,
+  },
+  timePickerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    padding: 12,
+  },
+  timeButton: {
+    padding: 8,
+  },
+  timeDisplay: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  timeValue: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#1f2937',
   },
   input: {
     borderWidth: 1,

@@ -37,6 +37,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "acc986df-90b2-4321-ade5-bbc186c76133"
+      }
+    },
+    "owner": "kurt_tholking",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/acc986df-90b2-4321-ade5-bbc186c76133"
     }
   }
 }
