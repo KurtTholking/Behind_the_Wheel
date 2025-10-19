@@ -17,7 +17,7 @@ localPort = 8082
 externalPort = 3000
 
 [[ports]]
-localPort = 45529
+localPort = 33007
 externalPort = 3001
 
 [workflows]
