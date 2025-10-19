@@ -173,7 +173,7 @@ export default function DrivingLogScreen() {
               source={require('@/assets/images/btw-logo.jpg')} 
               style={styles.loginLogo}
             />
-            <Text style={styles.loginTitle}>Behind-the-Wheel Practice Log</Text>
+            <Text style={styles.loginTitle}>Behind the Wheel Practice Log</Text>
             <Text style={styles.loginSubtitle}>Please log in to continue</Text>
             
             <View style={styles.inputContainer}>
@@ -224,7 +224,7 @@ export default function DrivingLogScreen() {
               source={require('@/assets/images/btw-logo.jpg')} 
               style={styles.logo}
             />
-            <Text style={styles.headerTitle}>Behind-the-Wheel Practice Log</Text>
+            <Text style={styles.headerTitle}>Behind the Wheel Practice Log</Text>
           </View>
           <TouchableOpacity style={styles.userIcon} onPress={handleLogout}>
             <Ionicons name="log-out-outline" size={32} color="white" />
