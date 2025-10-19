@@ -16,6 +16,13 @@ The application features:
 
 # Recent Changes
 
+**October 19, 2025**: Fixed iOS build configuration for mobile deployment
+- Updated AppDelegate.swift to Expo SDK 54 modern pattern
+- Removed deprecated reactNativeFactory and reactNativeDelegate references
+- Cleaned iOS build artifacts for fresh EAS builds
+- Verified iOS configuration works with EAS Build for mobile preview
+- App now supports both web (Replit) and mobile (iOS via EAS) deployments
+
 **October 19, 2025**: Added name collection and display
 - Sign-up form now collects first and last name
 - Account menu displays user's full name above email address
