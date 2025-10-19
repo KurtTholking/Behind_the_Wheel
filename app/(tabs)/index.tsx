@@ -12,29 +12,61 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-interface PracticeSession {
-  id: number;
-  title: string;
-  recommendedHours: number;
+interface LogEntry {
+  id: string;
+  date: string;
   dayHours: number;
   nightHours: number;
 }
 
+interface PracticeSession {
+  id: number;
+  title: string;
+  recommendedHours: number;
+  entries: LogEntry[];
+}
+
 const initialSessions: PracticeSession[] = [
-  { id: 1, title: 'Getting Ready, Starting, Placing Vehicle in Motion, and Stopping', recommendedHours: 2, dayHours: 0, nightHours: 0 },
-  { id: 2, title: 'Moving, Stopping, Steering, Knowing Where You Are', recommendedHours: 3, dayHours: 0, nightHours: 0 },
-  { id: 3, title: 'Backing', recommendedHours: 1, dayHours: 0, nightHours: 0 },
-  { id: 4, title: 'Turning, Lane Position, and Visual Skills', recommendedHours: 4, dayHours: 0, nightHours: 0 },
-  { id: 5, title: 'Searching Intended Path of Travel', recommendedHours: 3, dayHours: 0, nightHours: 0 },
-  { id: 6, title: 'Parking', recommendedHours: 1, dayHours: 0, nightHours: 0 },
-  { id: 7, title: 'Turnabouts', recommendedHours: 2, dayHours: 0, nightHours: 0 },
-  { id: 8, title: 'Multiple Lane Roadways', recommendedHours: 4, dayHours: 0, nightHours: 0 },
-  { id: 9, title: 'City Driving', recommendedHours: 5, dayHours: 0, nightHours: 0 },
-  { id: 10, title: 'Expressway/Freeway Driving', recommendedHours: 5, dayHours: 0, nightHours: 0 },
+  { id: 1, title: 'Getting Ready, Starting, Placing Vehicle in Motion, and Stopping', recommendedHours: 2, entries: [] },
+  { id: 2, title: 'Moving, Stopping, Steering, Knowing Where You Are', recommendedHours: 3, entries: [] },
+  { id: 3, title: 'Backing', recommendedHours: 1, entries: [] },
+  { id: 4, title: 'Turning, Lane Position, and Visual Skills', recommendedHours: 4, entries: [] },
+  { id: 5, title: 'Searching Intended Path of Travel', recommendedHours: 3, entries: [] },
+  { id: 6, title: 'Parking', recommendedHours: 1, entries: [] },
+  { id: 7, title: 'Turnabouts', recommendedHours: 2, entries: [] },
+  { id: 8, title: 'Multiple Lane Roadways', recommendedHours: 4, entries: [] },
+  { id: 9, title: 'City Driving', recommendedHours: 5, entries: [] },
+  { id: 10, title: 'Expressway/Freeway Driving', recommendedHours: 5, entries: [] },
 ];
 
 const STORAGE_KEY = 'driving_practice_log_sessions';
 const AUTH_STORAGE_KEY = 'driving_practice_log_auth';
+
+// Migration function to convert old format to new format
+const migrateSessions = (sessions: any[]): PracticeSession[] => {
+  return sessions.map(session => {
+    // If it's already in the new format, return as is
+    if (session.entries) {
+      return session;
+    }
+    // Convert old format (dayHours, nightHours) to new format (entries array)
+    const entries: LogEntry[] = [];
+    if ((session.dayHours > 0 || session.nightHours > 0)) {
+      entries.push({
+        id: `migrated-${session.id}-${Date.now()}`,
+        date: new Date().toISOString(),
+        dayHours: session.dayHours || 0,
+        nightHours: session.nightHours || 0,
+      });
+    }
+    return {
+      id: session.id,
+      title: session.title,
+      recommendedHours: session.recommendedHours,
+      entries,
+    };
+  });
+};
 
 export default function DrivingLogScreen() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
@@ -57,7 +89,8 @@ export default function DrivingLogScreen() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          return migrateSessions(parsed);
         }
       } catch (error) {
         console.error('Error loading saved data:', error);
@@ -66,6 +99,7 @@ export default function DrivingLogScreen() {
     return initialSessions;
   });
   const [modalVisible, setModalVisible] = useState(false);
+  const [historyModalVisible, setHistoryModalVisible] = useState(false);
   const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
   const [dayHoursInput, setDayHoursInput] = useState(0);
   const [nightHoursInput, setNightHoursInput] = useState(0);
@@ -80,16 +114,28 @@ export default function DrivingLogScreen() {
     }
   }, [sessions]);
 
+  const getSessionDayHours = (session: PracticeSession) => {
+    return session.entries.reduce((sum, entry) => sum + entry.dayHours, 0);
+  };
+
+  const getSessionNightHours = (session: PracticeSession) => {
+    return session.entries.reduce((sum, entry) => sum + entry.nightHours, 0);
+  };
+
+  const getSessionTotalHours = (session: PracticeSession) => {
+    return getSessionDayHours(session) + getSessionNightHours(session);
+  };
+
   const getTotalHours = () => {
-    return sessions.reduce((sum, session) => sum + session.dayHours + session.nightHours, 0);
+    return sessions.reduce((sum, session) => sum + getSessionTotalHours(session), 0);
   };
 
   const getTotalDayHours = () => {
-    return sessions.reduce((sum, session) => sum + session.dayHours, 0);
+    return sessions.reduce((sum, session) => sum + getSessionDayHours(session), 0);
   };
 
   const getTotalNightHours = () => {
-    return sessions.reduce((sum, session) => sum + session.nightHours, 0);
+    return sessions.reduce((sum, session) => sum + getSessionNightHours(session), 0);
   };
 
   const handleLogPress = (session: PracticeSession) => {
@@ -110,19 +156,30 @@ export default function DrivingLogScreen() {
 
   const handleSaveLog = () => {
     if (selectedSession && (dayHoursInput > 0 || nightHoursInput > 0)) {
+      const newEntry: LogEntry = {
+        id: `entry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        date: new Date().toISOString(),
+        dayHours: dayHoursInput,
+        nightHours: nightHoursInput,
+      };
+      
       setSessions(prevSessions =>
         prevSessions.map(session =>
           session.id === selectedSession.id
             ? {
                 ...session,
-                dayHours: session.dayHours + dayHoursInput,
-                nightHours: session.nightHours + nightHoursInput,
+                entries: [...session.entries, newEntry],
               }
             : session
         )
       );
     }
     setModalVisible(false);
+  };
+
+  const handleViewHistory = (session: PracticeSession) => {
+    setSelectedSession(session);
+    setHistoryModalVisible(true);
   };
 
   const handleLogin = () => {
@@ -259,15 +316,23 @@ export default function DrivingLogScreen() {
         <View style={styles.sessionsContainer}>
           <Text style={styles.sectionTitle}>Practice Sessions</Text>
           {sessions.map(session => {
-            const totalSessionHours = session.dayHours + session.nightHours;
+            const totalSessionHours = getSessionTotalHours(session);
             return (
               <View key={session.id} style={styles.sessionCard}>
-                <View style={styles.sessionContent}>
-                  <Text style={styles.sessionTitle}>{session.title}</Text>
-                  <Text style={styles.sessionProgress}>
-                    {totalSessionHours.toFixed(1)} / {session.recommendedHours} hrs recommended
-                  </Text>
-                </View>
+                <TouchableOpacity 
+                  style={styles.sessionContent}
+                  onPress={() => handleViewHistory(session)}
+                >
+                  <View>
+                    <Text style={styles.sessionTitle}>{session.title}</Text>
+                    <Text style={styles.sessionProgress}>
+                      {totalSessionHours.toFixed(1)} / {session.recommendedHours} hrs recommended
+                    </Text>
+                    <Text style={styles.entriesCount}>
+                      {session.entries.length} {session.entries.length === 1 ? 'entry' : 'entries'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.logButton}
                   onPress={() => handleLogPress(session)}
@@ -370,6 +435,90 @@ export default function DrivingLogScreen() {
             >
               <Text style={styles.saveButtonText}>Save Log Entry</Text>
             </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* History Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={historyModalVisible}
+        onRequestClose={() => setHistoryModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Practice History</Text>
+              <TouchableOpacity onPress={() => setHistoryModalVisible(false)}>
+                <Ionicons name="close" size={28} color="#666" />
+              </TouchableOpacity>
+            </View>
+            
+            <Text style={styles.modalSessionTitle}>{selectedSession?.title}</Text>
+            
+            {selectedSession && selectedSession.entries.length > 0 ? (
+              <ScrollView style={styles.historyList}>
+                {[...selectedSession.entries].reverse().map((entry) => {
+                  const entryDate = new Date(entry.date);
+                  const dateStr = entryDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                  });
+                  const timeStr = entryDate.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    minute: '2-digit' 
+                  });
+                  
+                  return (
+                    <View key={entry.id} style={styles.historyEntry}>
+                      <View style={styles.historyDateContainer}>
+                        <Text style={styles.historyDate}>{dateStr}</Text>
+                        <Text style={styles.historyTime}>{timeStr}</Text>
+                      </View>
+                      <View style={styles.historyHours}>
+                        {entry.dayHours > 0 && (
+                          <View style={styles.historyHourBadge}>
+                            <Ionicons name="sunny" size={16} color="#f59e0b" />
+                            <Text style={styles.historyHourText}>
+                              {formatHours(entry.dayHours)} day
+                            </Text>
+                          </View>
+                        )}
+                        {entry.nightHours > 0 && (
+                          <View style={styles.historyHourBadge}>
+                            <Ionicons name="moon" size={16} color="#2563eb" />
+                            <Text style={styles.historyHourText}>
+                              {formatHours(entry.nightHours)} night
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            ) : (
+              <View style={styles.emptyState}>
+                <Ionicons name="document-outline" size={48} color="#d1d5db" />
+                <Text style={styles.emptyStateText}>No entries yet</Text>
+                <Text style={styles.emptyStateSubtext}>
+                  Tap the "Log" button to add your first practice session
+                </Text>
+              </View>
+            )}
+            
+            {selectedSession && selectedSession.entries.length > 0 && (
+              <View style={styles.historySummary}>
+                <Text style={styles.historySummaryText}>
+                  Total: {formatHours(getSessionTotalHours(selectedSession))}
+                </Text>
+                <Text style={styles.historySummaryText}>
+                  Day: {formatHours(getSessionDayHours(selectedSession))} • Night: {formatHours(getSessionNightHours(selectedSession))}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </Modal>
@@ -492,6 +641,12 @@ const styles = StyleSheet.create({
   sessionProgress: {
     fontSize: 13,
     color: '#6b7280',
+    marginBottom: 4,
+  },
+  entriesCount: {
+    fontSize: 12,
+    color: '#9ca3af',
+    fontStyle: 'italic',
   },
   logButton: {
     backgroundColor: '#2563eb',
@@ -697,5 +852,81 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 12,
     textAlign: 'center',
+  },
+  historyList: {
+    maxHeight: 400,
+  },
+  historyEntry: {
+    backgroundColor: '#f9fafb',
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#2563eb',
+  },
+  historyDateContainer: {
+    marginBottom: 8,
+  },
+  historyDate: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 2,
+  },
+  historyTime: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  historyHours: {
+    flexDirection: 'row',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  historyHourBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'white',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  historyHourText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyStateText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#6b7280',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyStateSubtext: {
+    fontSize: 14,
+    color: '#9ca3af',
+    textAlign: 'center',
+    paddingHorizontal: 32,
+  },
+  historySummary: {
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+  },
+  historySummaryText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#374151',
+    textAlign: 'center',
+    marginBottom: 4,
   },
 });
