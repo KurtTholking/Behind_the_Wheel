@@ -5,11 +5,18 @@ This is a React Native web application built with Expo that implements a Behind-
 The application features:
 - Progress overview dashboard with circular progress indicators for total hours, day hours, and night hours
 - 10 practice session categories based on Texas TDLR requirements
-- Modal-based hour logging system for each practice session
+- Modal-based hour logging system with +/- buttons for 15-minute increments
 - Real-time progress tracking and validation
+- Automatic data persistence using localStorage
 - Completion badge when requirements are met (30 total hours, 10 night hours)
 
 # Recent Changes
+
+**October 19, 2025**: Added time increment controls
+- Replaced text input with +/- increment buttons for easier time entry
+- Each click adds or removes 15 minutes (0.25 hours)
+- Time displays in user-friendly format (e.g., "1 hr 30 min")
+- Minus button disabled when time is zero
 
 **October 18, 2025**: Complete rebuild of the app
 - Redesigned home screen to match Texas TDLR Behind-the-Wheel Practice Log requirements
