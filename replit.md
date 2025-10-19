@@ -3,14 +3,23 @@
 This is a React Native web application built with Expo that implements a Behind-the-Wheel Practice Log for tracking driving practice hours. The app helps users log and track their 30 hours of required practice driving, including the mandatory 10 hours of nighttime practice, across 10 different skill categories.
 
 The application features:
+- User authentication with login screen
 - Progress overview dashboard with circular progress indicators for total hours, day hours, and night hours
 - 10 practice session categories based on Texas TDLR requirements
 - Modal-based hour logging system with +/- buttons for 15-minute increments
 - Real-time progress tracking and validation
 - Automatic data persistence using localStorage
 - Completion badge when requirements are met (30 total hours, 10 night hours)
+- Custom steering wheel logo branding
 
 # Recent Changes
+
+**October 19, 2025**: Added login screen and custom branding
+- Implemented login screen with username/password authentication
+- Login state persists across sessions using localStorage
+- Added logout button in header (replaces user icon when logged in)
+- Integrated custom steering wheel logo (btw-logo.jpg) throughout the app
+- Login form includes input validation and error messaging
 
 **October 19, 2025**: Added time increment controls
 - Replaced text input with +/- increment buttons for easier time entry
@@ -44,11 +53,15 @@ The application uses Expo's file-based routing system (`expo-router`) for naviga
 
 **State Management**:
 - Local component state using React hooks (useState, useEffect)
+- Authentication state:
+  - isLoggedIn state persisted to localStorage
+  - Username and password inputs with validation
+  - Conditional rendering based on login status
 - Practice session data structure:
   - 10 predefined sessions with recommended hours
   - Tracks day hours and night hours separately per session
   - Real-time calculation of total hours, day hours, and night hours
-- localStorage persistence: All logged hours are automatically saved to browser storage and restored on page load
+- localStorage persistence: All logged hours and authentication state automatically saved to browser storage and restored on page load
 
 **UI Component Pattern**:
 - Custom styled components using React Native StyleSheet
@@ -144,12 +157,15 @@ Based on Texas TDLR requirements, 10 practice categories totaling 30 recommended
 
 ## Notable Features
 
-- **Data persistence**: All logged hours automatically saved to browser localStorage and restored on reload
+- **User authentication**: Login screen with username/password validation and persistent login state
+- **Custom branding**: Steering wheel logo displayed on login screen and main header
+- **Data persistence**: All logged hours and login state automatically saved to browser localStorage and restored on reload
 - **Auto-calculated totals**: Real-time updates of total/day/night hours across all sessions
 - **Completion tracking**: Visual badge when 30 hours total + 10 night hours achieved
 - **Modal input**: Clean interface for logging hours without cluttering main screen
 - **Progress visualization**: Circular progress indicators matching Texas TDLR design guidelines
 - **Decimal precision**: Supports fractional hours (e.g., 0.5 hours)
+- **Logout functionality**: Easy logout button in header to switch users
 
 ## Development Notes
 
