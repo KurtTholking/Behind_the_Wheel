@@ -16,6 +16,13 @@ The application features:
 
 # Recent Changes
 
+**October 19, 2025**: Added account menu in header
+- Replaced logout button with account menu icon (person-circle)
+- Account menu displays user's email address
+- Menu includes Settings option (placeholder functionality)
+- Menu includes Logout option with red text styling
+- Dropdown menu positioned in top-right corner with shadow
+
 **October 19, 2025**: Updated authentication to use email addresses
 - Changed username field to email with proper validation
 - Added test account: john.doe@example.com / Pass1234

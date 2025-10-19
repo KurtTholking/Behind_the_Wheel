@@ -108,6 +108,7 @@ export default function DrivingLogScreen() {
   });
   const [modalVisible, setModalVisible] = useState(false);
   const [historyModalVisible, setHistoryModalVisible] = useState(false);
+  const [accountMenuVisible, setAccountMenuVisible] = useState(false);
   const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
   const [dayHoursInput, setDayHoursInput] = useState(0);
   const [nightHoursInput, setNightHoursInput] = useState(0);
@@ -226,6 +227,12 @@ export default function DrivingLogScreen() {
     setIsLoggedIn(false);
     setEmail('');
     setPassword('');
+    setAccountMenuVisible(false);
+  };
+
+  const handleSettings = () => {
+    setAccountMenuVisible(false);
+    alert('Settings functionality coming soon!');
   };
 
   const formatHours = (hours: number) => {
@@ -351,9 +358,41 @@ export default function DrivingLogScreen() {
             />
             <Text style={styles.headerTitle}>Behind the Wheel Practice Log</Text>
           </View>
-          <TouchableOpacity style={styles.userIcon} onPress={handleLogout}>
-            <Ionicons name="log-out-outline" size={32} color="white" />
-          </TouchableOpacity>
+          <View style={styles.accountMenuContainer}>
+            <TouchableOpacity 
+              style={styles.userIcon} 
+              onPress={() => setAccountMenuVisible(!accountMenuVisible)}
+            >
+              <Ionicons name="person-circle-outline" size={32} color="white" />
+            </TouchableOpacity>
+            
+            {accountMenuVisible && (
+              <View style={styles.accountMenu}>
+                <View style={styles.accountMenuHeader}>
+                  <Ionicons name="person-circle" size={40} color="#2563eb" />
+                  <Text style={styles.accountMenuEmail}>{email}</Text>
+                </View>
+                
+                <View style={styles.accountMenuDivider} />
+                
+                <TouchableOpacity 
+                  style={styles.accountMenuItem}
+                  onPress={handleSettings}
+                >
+                  <Ionicons name="settings-outline" size={20} color="#374151" />
+                  <Text style={styles.accountMenuItemText}>Settings</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={styles.accountMenuItem}
+                  onPress={handleLogout}
+                >
+                  <Ionicons name="log-out-outline" size={20} color="#dc2626" />
+                  <Text style={[styles.accountMenuItemText, { color: '#dc2626' }]}>Logout</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </View>
 
         {/* Progress Overview */}
@@ -1052,5 +1091,50 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563eb',
     fontWeight: '600',
+  },
+  accountMenuContainer: {
+    position: 'relative',
+  },
+  accountMenu: {
+    position: 'absolute',
+    top: 45,
+    right: 0,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 8,
+    minWidth: 240,
+    zIndex: 1000,
+  },
+  accountMenuHeader: {
+    padding: 16,
+    alignItems: 'center',
+    gap: 8,
+  },
+  accountMenuEmail: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1f2937',
+    textAlign: 'center',
+  },
+  accountMenuDivider: {
+    height: 1,
+    backgroundColor: '#e5e7eb',
+    marginHorizontal: 8,
+  },
+  accountMenuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  accountMenuItemText: {
+    fontSize: 15,
+    color: '#374151',
+    fontWeight: '500',
   },
 });
