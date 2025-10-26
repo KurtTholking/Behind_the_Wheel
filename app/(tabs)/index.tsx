@@ -17,22 +17,24 @@ import { Ionicons } from '@expo/vector-icons';
 // Storage abstraction for cross-platform support (web + mobile)
 const storage = {
   getItem: async (key: string): Promise<string | null> => {
-    if (Platform.OS === 'web') {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
       return localStorage.getItem(key);
+    } else if (Platform.OS !== 'web') {
+      return await AsyncStorage.getItem(key);
     }
-    return await AsyncStorage.getItem(key);
+    return null;
   },
   setItem: async (key: string, value: string): Promise<void> => {
-    if (Platform.OS === 'web') {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
       localStorage.setItem(key, value);
-    } else {
+    } else if (Platform.OS !== 'web') {
       await AsyncStorage.setItem(key, value);
     }
   },
   removeItem: async (key: string): Promise<void> => {
-    if (Platform.OS === 'web') {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
       localStorage.removeItem(key);
-    } else {
+    } else if (Platform.OS !== 'web') {
       await AsyncStorage.removeItem(key);
     }
   }

@@ -16,6 +16,14 @@ The application features:
 
 # Recent Changes
 
+**October 26, 2025**: Fixed mobile compatibility warnings and errors
+- Replaced deprecated SafeAreaView from react-native with SafeAreaView from react-native-safe-area-context
+- Installed AsyncStorage for mobile data persistence (@react-native-async-storage/async-storage)
+- Created cross-platform storage abstraction supporting both web (localStorage) and mobile (AsyncStorage)
+- Updated all data persistence to use async/await pattern for mobile compatibility
+- Fixed localStorage errors on mobile by detecting platform and using appropriate storage API
+- App now fully works on both web and iOS mobile builds
+
 **October 19, 2025**: Fixed iOS build configuration for mobile deployment
 - Updated AppDelegate.swift to Expo SDK 54 modern pattern
 - Removed deprecated reactNativeFactory and reactNativeDelegate references
