@@ -104,65 +104,63 @@ const migrateSessions = (sessions: any[]): PracticeSession[] => {
 };
 
 export default function DrivingLogScreen() {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-        return saved === 'true';
-      } catch (error) {
-        console.error('Error loading auth state:', error);
-      }
-    }
-    return false;
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isSignUpMode, setIsSignUpMode] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [currentUser, setCurrentUser] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('current_user');
-        return saved ? JSON.parse(saved) : null;
-      } catch (error) {
-        console.error('Error loading user data:', error);
-      }
-    }
-    return null;
-  });
-  
-  const [sessions, setSessions] = useState<PracticeSession[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return migrateSessions(parsed);
-        }
-      } catch (error) {
-        console.error('Error loading saved data:', error);
-      }
-    }
-    return initialSessions;
-  });
+  const [currentUser, setCurrentUser] = useState<{ email: string; firstName: string; lastName: string } | null>(null);
+  const [sessions, setSessions] = useState<PracticeSession[]>(initialSessions);
   const [modalVisible, setModalVisible] = useState(false);
   const [historyModalVisible, setHistoryModalVisible] = useState(false);
   const [accountMenuVisible, setAccountMenuVisible] = useState(false);
   const [selectedSession, setSelectedSession] = useState<PracticeSession | null>(null);
   const [dayHoursInput, setDayHoursInput] = useState(0);
   const [nightHoursInput, setNightHoursInput] = useState(0);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
+  // Load data on mount
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const loadData = async () => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+        // Load auth state
+        const authState = await storage.getItem(AUTH_STORAGE_KEY);
+        if (authState === 'true') {
+          setIsLoggedIn(true);
+        }
+
+        // Load user data
+        const userData = await storage.getItem('current_user');
+        if (userData) {
+          setCurrentUser(JSON.parse(userData));
+        }
+
+        // Load sessions
+        const savedSessions = await storage.getItem(STORAGE_KEY);
+        if (savedSessions) {
+          const parsed = JSON.parse(savedSessions);
+          setSessions(migrateSessions(parsed));
+        }
       } catch (error) {
-        console.error('Error saving data:', error);
+        console.error('Error loading data:', error);
+      } finally {
+        setIsDataLoaded(true);
       }
+    };
+
+    loadData();
+  }, []);
+
+  // Save sessions whenever they change
+  useEffect(() => {
+    if (isDataLoaded) {
+      storage.setItem(STORAGE_KEY, JSON.stringify(sessions)).catch(error => {
+        console.error('Error saving data:', error);
+      });
     }
-  }, [sessions]);
+  }, [sessions, isDataLoaded]);
 
   const getSessionDayHours = (session: PracticeSession) => {
     return session.entries.reduce((sum, entry) => sum + entry.dayHours, 0);
@@ -232,7 +230,7 @@ export default function DrivingLogScreen() {
     setHistoryModalVisible(true);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (isSignUpMode) {
       // Sign-up mode validation
       if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
@@ -248,15 +246,13 @@ export default function DrivingLogScreen() {
       }
 
       // Store user data
-      if (typeof window !== 'undefined') {
-        const userData = {
-          email: email.trim(),
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-        };
-        localStorage.setItem('current_user', JSON.stringify(userData));
-        localStorage.setItem(AUTH_STORAGE_KEY, 'true');
-      }
+      const userData = {
+        email: email.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+      };
+      await storage.setItem('current_user', JSON.stringify(userData));
+      await storage.setItem(AUTH_STORAGE_KEY, 'true');
 
       setCurrentUser({
         email: email.trim(),
@@ -281,15 +277,14 @@ export default function DrivingLogScreen() {
 
       // Check against test account
       if (email.trim() === TEST_ACCOUNT.email && password === TEST_ACCOUNT.password) {
-        if (typeof window !== 'undefined') {
-          const userData = {
-            email: TEST_ACCOUNT.email,
-            firstName: TEST_ACCOUNT.firstName,
-            lastName: TEST_ACCOUNT.lastName,
-          };
-          localStorage.setItem('current_user', JSON.stringify(userData));
-          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
-        }
+        const userData = {
+          email: TEST_ACCOUNT.email,
+          firstName: TEST_ACCOUNT.firstName,
+          lastName: TEST_ACCOUNT.lastName,
+        };
+        await storage.setItem('current_user', JSON.stringify(userData));
+        await storage.setItem(AUTH_STORAGE_KEY, 'true');
+
         setCurrentUser({
           email: TEST_ACCOUNT.email,
           firstName: TEST_ACCOUNT.firstName,
@@ -307,11 +302,9 @@ export default function DrivingLogScreen() {
     alert(`${provider === 'apple' ? 'Apple' : 'Google'} login requires OAuth configuration. This is a demo interface.`);
   };
 
-  const handleLogout = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      localStorage.removeItem('current_user');
-    }
+  const handleLogout = async () => {
+    await storage.removeItem(AUTH_STORAGE_KEY);
+    await storage.removeItem('current_user');
     setIsLoggedIn(false);
     setEmail('');
     setPassword('');
