@@ -84,5 +84,23 @@ waitForPort = 5000
 [workflows.workflow.metadata]
 outputType = "webview"
 
+[[workflows.workflow]]
+name = "EAS Publish iOS PRODUCTION build"
+mode = "sequential"
+author = 246633
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "eas build --platform ios --profile production"
+
+[[workflows.workflow]]
+name = "Submit build to iOS App Store"
+mode = "sequential"
+author = 246633
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "eas submit --platform ios"
+
 [agent]
 expertMode = true

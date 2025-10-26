@@ -1,0 +1,97 @@
+ WARN  SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+ ERROR  Error loading auth state: [ReferenceError: Property 'localStorage' doesn't exist] 
+
+Code: index.tsx
+  82 |     if (typeof window !== 'undefined') {
+  83 |       try {
+> 84 |         const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+     |                       ^
+  85 |         return saved === 'true';
+  86 |       } catch (error) {
+  87 |         console.error('Error loading auth state:', error);
+Call Stack
+  useState$argument_0 (app/(tabs)/index.tsx:84:23)
+  DrivingLogScreen (app/(tabs)/index.tsx:81:47) 
+
+Code: _layout.tsx
+  13 |
+  14 |   return (
+> 15 |     <Tabs
+     |     ^
+  16 |       screenOptions={{
+  17 |         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+  18 |         headerShown: false,
+Call Stack
+  TabLayout (app/(tabs)/_layout.tsx:15:5)
+  RootLayout (app/_layout.tsx:22:7)
+ ERROR  Error loading user data: [ReferenceError: Property 'localStorage' doesn't exist] 
+
+Code: index.tsx
+   99 |     if (typeof window !== 'undefined') {
+  100 |       try {
+> 101 |         const saved = localStorage.getItem('current_user');
+      |                       ^
+  102 |         return saved ? JSON.parse(saved) : null;
+  103 |       } catch (error) {
+  104 |         console.error('Error loading user data:', error);
+Call Stack
+  useState$argument_0 (app/(tabs)/index.tsx:101:23)
+  DrivingLogScreen (app/(tabs)/index.tsx:98:49) 
+
+Code: _layout.tsx
+  13 |
+  14 |   return (
+> 15 |     <Tabs
+     |     ^
+  16 |       screenOptions={{
+  17 |         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+  18 |         headerShown: false,
+Call Stack
+  TabLayout (app/(tabs)/_layout.tsx:15:5)
+  RootLayout (app/_layout.tsx:22:7)
+ ERROR  Error loading saved data: [ReferenceError: Property 'localStorage' doesn't exist] 
+
+Code: index.tsx
+  111 |     if (typeof window !== 'undefined') {
+  112 |       try {
+> 113 |         const saved = localStorage.getItem(STORAGE_KEY);
+      |                       ^
+  114 |         if (saved) {
+  115 |           const parsed = JSON.parse(saved);
+  116 |           return migrateSessions(parsed);
+Call Stack
+  useState$argument_0 (app/(tabs)/index.tsx:113:23)
+  DrivingLogScreen (app/(tabs)/index.tsx:110:43) 
+
+Code: _layout.tsx
+  13 |
+  14 |   return (
+> 15 |     <Tabs
+     |     ^
+  16 |       screenOptions={{
+  17 |         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+  18 |         headerShown: false,
+Call Stack
+  TabLayout (app/(tabs)/_layout.tsx:15:5)
+  RootLayout (app/_layout.tsx:22:7)
+ ERROR  Error saving data: [ReferenceError: Property 'localStorage' doesn't exist] 
+
+Code: index.tsx
+  132 |     if (typeof window !== 'undefined') {
+  133 |       try {
+> 134 |         localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      |         ^
+  135 |       } catch (error) {
+  136 |         console.error('Error saving data:', error);
+  137 |       }
+Call Stack
+  useEffect$argument_0 (app/(tabs)/index.tsx:134:9) 
+
+Code: _layout.tsx
+  13 |
+  14 |   return (
+> 15 |     <Tabs
+     |     ^
+  16 |       screenOptions={{
+  17 |         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+  18 |         headerShown: false,
