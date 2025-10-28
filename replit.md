@@ -16,6 +16,13 @@ The application features:
 
 # Recent Changes
 
+**October 28, 2025**: Fixed iOS black screen issue
+- Updated root layout to properly use Expo SplashScreen API
+- Splash screen now stays visible while fonts load, preventing black screen
+- Added error handling for splash screen operations to avoid unhandled promise warnings
+- Added font loading error logging for better observability
+- App now properly displays splash screen on iOS until fully initialized
+
 **October 26, 2025**: Fixed mobile compatibility warnings and errors
 - Replaced deprecated SafeAreaView from react-native with SafeAreaView from react-native-safe-area-context
 - Installed AsyncStorage for mobile data persistence (@react-native-async-storage/async-storage)
